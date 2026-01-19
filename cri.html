@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>CRICKET GAME</title>
+  <link rel="stylesheet" href="cri.css">
+</head>
+<body>
+
+
+  </style>
+  <h1>Bat Ball Stump Game</h1>
+   
+  <button class="choice-btn"
+   onclick="playGame('Bat')" > <img src="bat.jpeg" alt="bat_img" class="choice-img"></button>
+  <button class="choice-btn" onclick="playGame('Ball')"> <img src="ball.jpg" alt="ball_img" class="choice-img"></button>
+  <button  class="choice-btn" onclick="playGame('Stump')"> <img src="stump.jpeg" alt="stump_img" class="choice-img"></button>
+ 
+
+  <h3 id="user-move"></h3>
+  <h3 id="computer-move"></h3>
+  <h3 id="result"></h3>
+  <h3 id="score"></h3>
+
+   <button  onclick="resetGame()">Reset</button>
+  <script>
+    // Load score from localStorage
+    let scoreStr = localStorage.getItem('score');
+    let score = JSON.parse(scoreStr) || { win: 0, lost: 0, tie: 0 };
+
+    // Method to display score
+    score.displayScore = function() {
+      return `No. of Matches → Won: ${this.win}, Lost: ${this.lost}, Tie: ${this.tie}`;
+    };
+
+    // Display initial score
+    document.querySelector('#score').innerText = score.displayScore();
+
+    // Core game function
+    function playGame(userChoice) {
+      let computerChoice = generateComputerChoice();
+      let result = getResult(userChoice, computerChoice);
+      showResult(userChoice, computerChoice, result);
+    }
+
+    // Generate computer random choice
+    function generateComputerChoice() {
+      let randomNum = Math.random() * 3;
+      if (randomNum <= 1) return 'Bat';
+      else if (randomNum <= 2) return 'Ball';
+      else return 'Stump';
+    }
+
+    // Determine result
+    function getResult(userMove, computerMove) {
+      if (userMove === computerMove) {
+        score.tie++;
+        return "It's a tie!";
+      }
+      if (
+        (userMove === 'Bat' && computerMove === 'Ball') ||
+        (userMove === 'Ball' && computerMove === 'Stump') ||
+        (userMove === 'Stump' && computerMove === 'Bat')
+      ) {
+        score.win++;
+        return "You Won!!";
+      } else {
+        score.lost++;
+        return "Computer Won!!";
+      }
+    }
+
+    // Display results and save score
+    function showResult(userMove, computerMove, result) {
+      localStorage.setItem('score', JSON.stringify(score));
+
+      document.querySelector('#user-move').innerText = `You chose: ${userMove}`;
+      document.querySelector('#computer-move').innerText = `Computer chose: ${computerMove}`;
+      document.querySelector('#result').innerText = result;
+      document.querySelector('#score').innerText = score.displayScore();
+    }
+
+    // Reset everything
+    function resetGame() {
+      localStorage.clear();
+      score = { win: 0, lost: 0, tie: 0 };
+      score.displayScore = function() {
+        return `No. of Matches → Won: ${this.win}, Lost: ${this.lost}, Tie: ${this.tie}`;
+      };
+
+      // Update display after reset
+      document.querySelector('#user-move').innerText = "You chose: undefined";
+      document.querySelector('#computer-move').innerText = "Computer chose: undefined";
+      document.querySelector('#result').innerText = "Result: undefined";
+      document.querySelector('#score').innerText = score.displayScore();
+    }
+  </script>
+</body>
+</html>
